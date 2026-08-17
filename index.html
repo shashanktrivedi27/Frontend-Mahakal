@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shri Mahakaleshwar — Jyotirlinga Darshan &amp; Ujjain Temple Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Martel:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-brand-icon"><i class="ti ti-om"></i></div>
+    Mahakal Darshan
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('about')">About the Temple</button>
+    <button class="nav-btn" onclick="showPage('nearby')">Nearby Shrines</button>
+    <button class="nav-btn" onclick="showPage('84mahadev')">84 Mahadev Yatra</button>
+    <button class="nav-btn" onclick="showPage('poojas')">Pooja Packages</button>
+    <button class="nav-btn" onclick="requireAuth('bookings')"><i class="ti ti-ticket"></i> My Bookings</button>
+    <button class="nav-btn" onclick="showPage('chatbot')"><i class="ti ti-message-chatbot"></i> Ask the Guide</button>
+    <button class="nav-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle Theme" style="font-size:16px;padding:4px 10px"><i class="ti ti-sun"></i></button>
+  </div>
+  <div id="nav-auth-section">
+    <div id="nav-guest" class="flex gap-2">
+      <button class="nav-btn" onclick="showPage('login')">Login</button>
+      <button class="nav-btn cta" onclick="showPage('register')">Register</button>
+    </div>
+    <div id="nav-user" class="hidden">
+      <div class="user-pill" onclick="toggleUserMenu()">
+        <div class="user-avatar" id="user-avatar-text">R</div>
+        <span id="user-display-name">Rahul</span>
+        <span style="font-size:10px;color:var(--text-faint)">▾</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title"></span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<main id="app">
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <img src="img/mahakal_temple.png" alt="Shri Mahakaleshwar" class="hero-bg-img" />
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1>Shri Mahakaleshwar Jyotirlinga</h1>
+        <p>"Where Time itself bows" — Ujjain, Madhya Pradesh</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="showPage('booking')">Book Aarti Darshan</button>
+          <button class="btn-outline" onclick="showPage('about')">Read the History</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-top:2rem">
+      <div class="stat-card"><div class="stat-num">1</div><div class="stat-label">of 12 Jyotirlingas</div></div>
+      <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">Daily Aarti Slots</div></div>
+      <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">Nearby Sacred Shrines</div></div>
+      <div class="stat-card"><div class="stat-num" id="home-stat-bookings">0</div><div class="stat-label">Darshans Booked</div></div>
+    </div>
+
+    <div class="section-header"><h2 class="section-title">Today's Aarti Schedule</h2></div>
+    <div class="grid-3" id="home-aartis"></div>
+
+    <hr class="divider" />
+    <div class="section-header">
+      <h2 class="section-title">Sacred Shrines Nearby</h2>
+      <button class="nav-btn" onclick="showPage('nearby')">View all →</button>
+    </div>
+    <div class="grid-3" id="home-nearby"></div>
+  </div>
+
+  <!-- ABOUT THE TEMPLE -->
+  <div class="page" id="page-about">
+    <button class="nav-btn" onclick="showPage('home')" style="margin-bottom:1rem">← Back to Home</button>
+    <img src="img/mahakal_temple.png" alt="Mahakaleshwar Temple" class="temple-hero-img-real" />
+    <h2 style="font-size:24px;font-weight:600;margin-top:1.25rem;color:var(--gold-bright)">Shri Mahakaleshwar Jyotirlinga</h2>
+    <p class="text-sm text-muted" style="margin-top:4px">Mahakal Marg, Ujjain, Madhya Pradesh</p>
+    <p class="shrine-text" style="margin-top:0.5rem;font-style:italic;color:var(--text-faint)">One of the twelve Jyotirlingas — the abode of Mahakal, Lord of Time</p>
+
+    <div class="info-grid" style="margin-top:1.25rem">
+      <div><span class="info-label">Opening Time</span><span class="info-val" id="about-open"></span></div>
+      <div><span class="info-label">Closing Time</span><span class="info-val" id="about-close"></span></div>
+    </div>
+    <div style="margin-top:0.75rem">
+      <span class="info-label">Dress Code</span>
+      <p class="text-sm" id="about-dress" style="margin-top:4px;color:var(--text-dim)"></p>
+    </div>
+    <div style="margin-top:0.75rem">
+      <span class="info-label">Nearby Attractions</span>
+      <p class="text-sm" id="about-nearby" style="margin-top:4px;color:var(--text-dim)"></p>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem; background:rgba(212,175,55,0.08); border-color:var(--gold-dim);">
+      <h4 style="font-size:14px; color:var(--gold-bright); margin-bottom:6px; display:flex; align-items:center; gap:6px;"><i class="ti ti-info-circle"></i> Pilgrim Note: Bhasma Aarti Dress Code</h4>
+      <p class="text-sm" style="color:var(--text-dim); line-height:1.6;">For entering the sanctum sanctorum (Garbhagriha) during morning Bhasma Aarti, traditional attire is strictly enforced by temple authorities. Men must wear clean cotton Dhoti (without shirt/upper garments during water offering), and women must wear Saree. Western attire is only permitted for general darshan from the outer railing.</p>
+    </div>
+
+    <h3 class="shrine-section-title">History &amp; Origins</h3>
+    <p class="shrine-text" id="about-history"></p>
+
+    <h3 class="shrine-section-title">Spiritual Significance</h3>
+    <p class="shrine-text" id="about-significance"></p>
+
+    <div style="margin-top:1.5rem">
+      <button class="btn-primary" onclick="showPage('booking')">Book Your Darshan</button>
+    </div>
+  </div>
+
+  <!-- BOOKING (Aarti slots) -->
+  <div class="page" id="page-booking">
+    <button class="nav-btn" onclick="showPage('home')" style="margin-bottom:1rem">← Back to Home</button>
+    <div class="grid-2">
+      <div>
+        <img src="img/mahakal_temple.png" alt="Mahakaleshwar Temple" class="temple-hero-img-real" style="max-height: 250px" />
+        <h2 style="font-size:20px;font-weight:600;margin-top:1rem;color:var(--gold-bright)">Book Aarti Darshan</h2>
+        <p class="text-sm" style="margin-top:0.5rem;color:var(--text-dim);line-height:1.7">Reserve your place for one of the daily aartis at Shri Mahakaleshwar. The Bhasma Aarti before sunrise is the temple's most sacred and sought-after ritual — booking early is strongly recommended.</p>
+        <div class="info-grid" style="margin-top:1rem">
+          <div><span class="info-label">Dress Code (Bhasma Aarti)</span><span class="info-val" style="font-size:12px">Dhoti mandatory, bare chest</span></div>
+          <div><span class="info-label">Dress Code (Other Aartis)</span><span class="info-val" style="font-size:12px">Traditional, modest attire</span></div>
+        </div>
+        <div class="card" style="margin-top:1.25rem; background:rgba(212,175,55,0.06); border-color:var(--gold-dim); padding:1rem;">
+          <h4 style="font-size:13px; color:var(--gold-bright); margin-bottom:4px; display:flex; align-items:center; gap:6px;"><i class="ti ti-flame"></i> Sacred Ritual Advice</h4>
+          <p class="text-sm" style="color:var(--text-dim); font-size:12px; line-height:1.5;">Bhasma Aarti starts at 4:00 AM daily. Devotees with confirmed bookings should assemble at Gate No. 1 by 3:00 AM for biometric verification. Carry a valid government photo ID matching your booking slip.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <h3 style="margin-bottom:1rem;font-size:16px;font-weight:600;color:var(--gold-bright)">Select Date</h3>
+          <div class="form-group">
+            <input type="date" class="form-input" id="book-date" onchange="loadAartiSlots()" />
+          </div>
+          <div id="slots-container" class="hidden">
+            <label class="form-label">Available Aarti Slots</label>
+            <div class="slot-grid" id="slots-grid"></div>
+            <div class="form-group" style="margin-top:0.75rem">
+              <label class="form-label">Number of Devotees (max 10)</label>
+              <input type="number" class="form-input" id="book-devotees" value="1" min="1" max="10" />
+            </div>
+            <button class="btn-primary w-full" onclick="confirmAartiBooking()">Confirm Booking</button>
+          </div>
+          <p class="text-sm text-muted" id="select-date-hint">Please select a date to see available aarti slots.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEARBY SHRINES LIST -->
+  <div class="page" id="page-nearby">
+    <div class="section-header">
+      <h2 class="section-title">Sacred Shrines Near Mahakaleshwar</h2>
+    </div>
+    <p class="text-sm text-muted" style="margin-bottom:1rem">These temples are part of the traditional Ujjain pilgrimage circuit. Information only — darshan booking on this platform is for Mahakaleshwar's aarti slots.</p>
+    <div class="grid-3" id="nearby-list"></div>
+  </div>
+
+  <!-- SHRINE DETAIL -->
+  <div class="page" id="page-shrine-detail">
+    <button class="nav-btn" onclick="showPage('nearby')" style="margin-bottom:1rem">← Back to Nearby Shrines</button>
+    <img id="shrine-img" src="" alt="Shrine Image" class="shrine-detail-hero-real" />
+    <h2 style="font-size:22px;font-weight:600;color:var(--gold-bright)" id="shrine-name"></h2>
+    <p class="text-sm text-muted" style="margin-top:4px" id="shrine-deity"></p>
+    <div class="info-grid" style="margin-top:1.25rem">
+      <div><span class="info-label">Distance from Mahakaleshwar</span><span class="info-val" id="shrine-distance"></span></div>
+      <div><span class="info-label">Entry Fee</span><span class="info-val" id="shrine-fee"></span></div>
+      <div><span class="info-label">Open Hours</span><span class="info-val" id="shrine-open"></span></div>
+      <div><span class="info-label">Aarti Timings</span><span class="info-val" id="shrine-aarti"></span></div>
+    </div>
+
+    <h3 class="shrine-section-title">History</h3>
+    <p class="shrine-text" id="shrine-history"></p>
+
+    <h3 class="shrine-section-title">Spiritual Significance</h3>
+    <p class="shrine-text" id="shrine-significance"></p>
+
+    <h3 class="shrine-section-title">Unique Tradition</h3>
+    <p class="shrine-text" id="shrine-ritual"></p>
+
+    <h3 class="shrine-section-title">How to Reach</h3>
+    <p class="shrine-text" id="shrine-reach"></p>
+  </div>
+
+  <!-- 84 MAHADEV YATRA -->
+  <div class="page" id="page-84mahadev">
+    <div class="section-header">
+      <h2 class="section-title" id="mahadev-title">84 Mahadev Yatra</h2>
+    </div>
+    <img id="mahadev-img" src="img/chaurasi_mahadev.png" alt="84 Mahadev" class="temple-hero-img-real" />
+    <p class="shrine-text" id="mahadev-tagline" style="margin-top:0.5rem;font-style:italic;color:var(--text-faint)"></p>
+    
+    <div class="info-grid" style="margin-top:1.25rem">
+      <div><span class="info-label">Duration</span><span class="info-val" id="mahadev-duration"></span></div>
+      <div><span class="info-label">Best Time</span><span class="info-val" id="mahadev-best-time"></span></div>
+    </div>
+
+    <h3 class="shrine-section-title">History & Origins</h3>
+    <p class="shrine-text" id="mahadev-history"></p>
+
+    <h3 class="shrine-section-title">Spiritual Significance</h3>
+    <p class="shrine-text" id="mahadev-significance"></p>
+
+    <h3 class="shrine-section-title" style="margin-top:2rem;margin-bottom:1rem;color:var(--gold-bright)">Notable Shrines in the Sequence</h3>
+    <div class="grid-3" id="mahadev-shrines-list"></div>
+  </div>
+
+  <!-- POOJA PACKAGES -->
+  <div class="page" id="page-poojas">
+    <div class="section-header">
+      <h2 class="section-title">Book Special Pooja</h2>
+    </div>
+    <p class="text-sm text-muted" style="margin-bottom:1rem">Enhance your spiritual experience with our specialized Pooja packages performed by temple priests.</p>
+    
+    <div class="grid-2">
+      <div>
+        <h3 style="font-size:16px;font-weight:600;color:var(--gold-bright);margin-bottom:1rem">Available Packages</h3>
+        <div class="grid-1" id="poojas-list" style="display:grid;gap:1rem"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <h3 style="margin-bottom:1rem;font-size:16px;font-weight:600;color:var(--gold-bright)">Pooja Booking Details</h3>
+          <p class="text-sm text-muted" id="select-pooja-hint">Please select a pooja package from the list to proceed with booking.</p>
+          
+          <div id="pooja-booking-container" class="hidden">
+            <h4 id="selected-pooja-name" style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px"></h4>
+            <p id="selected-pooja-desc" style="font-size:12px;color:var(--text-dim);margin-bottom:12px"></p>
+            <div class="form-group">
+              <label class="form-label">Select Date</label>
+              <input type="date" class="form-input" id="book-pooja-date" />
+            </div>
+            <div class="form-group" style="margin-top:0.75rem">
+              <label class="form-label">Number of Devotees (max 10)</label>
+              <input type="number" class="form-input" id="book-pooja-devotees" value="1" min="1" max="10" oninput="updatePoojaTotal()" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:1rem 0;padding:12px;background:rgba(212,175,55,0.1);border-radius:6px;border:1px solid var(--gold-dim)">
+              <span style="font-size:14px;color:var(--text)">Total Amount</span>
+              <span id="selected-pooja-fee" style="font-size:18px;font-weight:700;color:var(--gold-bright)"></span>
+            </div>
+            <button class="btn-primary w-full" onclick="confirmPoojaBooking()">Confirm Pooja Booking</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKINGS -->
+  <div class="page" id="page-bookings">
+    <div class="section-header">
+      <h2 class="section-title">My Bookings</h2>
+      <div class="flex gap-2">
+        <button class="nav-btn active" id="filter-all" onclick="filterBookings('all',this)">All</button>
+        <button class="nav-btn" onclick="filterBookings('confirmed',this)">Confirmed</button>
+        <button class="nav-btn" onclick="filterBookings('cancelled',this)">Cancelled</button>
+      </div>
+    </div>
+    <div id="bookings-list"></div>
+  </div>
+
+  <!-- CHATBOT -->
+  <div class="page" id="page-chatbot">
+    <div class="chat-page-wrap">
+      <div style="text-align:center;margin-bottom:1rem">
+        <div style="font-size:40px; color:var(--gold-bright);"><i class="ti ti-om"></i></div>
+        <h2 style="font-size:18px;font-weight:600;margin-top:0.25rem;color:var(--gold-bright)">Ask the Temple Guide</h2>
+        <p class="text-sm text-muted">Questions about Mahakaleshwar, Kal Bhairav, Chintaman Ganesh, and other Ujjain shrines</p>
+      </div>
+      <div class="chat-quick">
+        <span class="chat-chip" onclick="askBot('Tell me the history of Mahakaleshwar Temple')">History of Mahakaleshwar</span>
+        <span class="chat-chip" onclick="askBot('What is special about the Bhasma Aarti?')">Bhasma Aarti significance</span>
+        <span class="chat-chip" onclick="askBot('Tell me about Kal Bhairav temple')">Kal Bhairav Temple</span>
+        <span class="chat-chip" onclick="askBot('What is the dress code for darshan?')">Dress code</span>
+        <span class="chat-chip" onclick="askBot('Tell me about Chintaman Ganesh temple')">Chintaman Ganesh</span>
+        <span class="chat-chip" onclick="askBot('How do I book the Bhasma Aarti?')">How to book Bhasma Aarti</span>
+      </div>
+      <div class="card chat-card">
+        <div class="chat-messages" id="chat-messages">
+          <div>
+            <div class="bot-name" style="color:var(--gold-bright); display:flex; align-items:center; gap:6px;"><i class="ti ti-om"></i> Shri Mahakaleshwar AI Guide</div>
+            <div class="chat-bubble bot">Jai Mahakal! I can help with anything about Shri Mahakaleshwar Jyotirlinga and the sacred shrines nearby in Ujjain — Kal Bhairav, Chintaman Ganesh, Harsiddhi Mata, Ram Ghat, and Mangalnath. What would you like to know?</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="Ask about Mahakaleshwar or nearby shrines..." onkeydown="if(event.key==='Enter')sendChat()" />
+          <button class="chat-send" onclick="sendChat()"><i class="ti ti-send"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="page" id="page-login">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div style="text-align:center;font-size:36px;margin-bottom:0.5rem; color:var(--gold-bright)"><i class="ti ti-om"></i></div>
+        <div class="auth-title">Welcome, Devotee</div>
+        <div class="auth-sub">Login to book your darshan</div>
+        <div id="login-err" class="err-msg hidden"></div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="login-email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <button class="btn-primary w-full" onclick="doLogin()">Login</button>
+        <div class="demo-hint">— try demo credentials —</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="nav-btn" onclick="fillDemo('user')">Demo User</button>
+          <button class="nav-btn" onclick="fillDemo('admin')">Demo Admin</button>
+        </div>
+        <div class="auth-switch">Don't have an account? <span onclick="showPage('register')">Register here</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="page" id="page-register">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div style="text-align:center;font-size:36px;margin-bottom:0.5rem; color:var(--gold-bright)"><i class="ti ti-om"></i></div>
+        <div class="auth-title">Create Account</div>
+        <div class="auth-sub">Join devotees from across India</div>
+        <div id="reg-err" class="err-msg hidden"></div>
+        <div id="reg-ok" class="ok-msg hidden"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" id="reg-fname" placeholder="Rahul" /></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" id="reg-lname" placeholder="Sharma" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="reg-email" placeholder="you@example.com" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+          <div class="form-group"><label class="form-label">Mobile</label><input type="tel" class="form-input" id="reg-mobile" placeholder="10 digits" /></div>
+          <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="reg-password" placeholder="Minimum 6 characters" /></div>
+        </div>
+        <button class="btn-primary w-full" onclick="doRegister()">Create Account</button>
+        <div class="auth-switch">Already have an account? <span onclick="showPage('login')">Login here</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="page" id="page-admin">
+    <div class="section-header">
+      <h2 class="section-title"><i class="ti ti-settings"></i> Admin Dashboard</h2>
+      <span class="badge badge-gold">Admin Access</span>
+    </div>
+    <div class="admin-grid">
+      <div class="admin-nav">
+        <div class="admin-nav-item active" onclick="showAdminSection('overview',this)"><i class="ti ti-layout-dashboard"></i> Overview</div>
+        <div class="admin-nav-item" onclick="showAdminSection('slots-mgmt',this)"><i class="ti ti-clock"></i> Aarti Slots</div>
+        <div class="admin-nav-item" onclick="showAdminSection('all-bookings',this)"><i class="ti ti-calendar-check"></i> All Bookings</div>
+        <div class="admin-nav-item" onclick="showAdminSection('temples-mgmt',this)"><i class="ti ti-building-monument"></i> Manage Temples</div>
+        <div class="admin-nav-item" onclick="showAdminSection('poojas-mgmt',this)"><i class="ti ti-flame"></i> Manage Poojas</div>
+      </div>
+      <div>
+        <div id="admin-overview">
+          <div class="grid-4" style="margin-bottom:1rem">
+            <div class="stat-card"><div class="stat-num" id="adm-total-bookings">0</div><div class="stat-label">Total Bookings</div></div>
+            <div class="stat-card"><div class="stat-num" id="adm-total-users">0</div><div class="stat-label">Registered Devotees</div></div>
+            <div class="stat-card"><div class="stat-num" id="adm-revenue">₹0</div><div class="stat-label">Est. Revenue</div></div>
+            <div class="stat-card"><div class="stat-num" id="adm-today-bookings">0</div><div class="stat-label">Today's Bookings</div></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:1rem;font-size:15px;font-weight:600;color:var(--gold-bright)">Recent Bookings</h3>
+            <div class="table-wrapper" id="adm-recent-bookings"></div>
+          </div>
+        </div>
+        <div id="admin-slots-mgmt" class="hidden">
+          <h3 class="section-title" style="margin-bottom:1rem">Aarti Slot Capacity</h3>
+          <div class="table-wrapper"><table><thead><tr><th>Aarti</th><th>Time</th><th>Fee</th><th>Capacity</th><th>Booked</th><th>Available</th><th>Status</th></tr></thead><tbody id="admin-slots-table"></tbody></table></div>
+        </div>
+        <div id="admin-all-bookings" class="hidden">
+          <h3 class="section-title" style="margin-bottom:1rem">All Bookings</h3>
+          <div class="table-wrapper"><table><thead><tr><th>ID</th><th>Devotee</th><th>Aarti</th><th>Date</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="admin-bookings-table"></tbody></table></div>
+        </div>
+        <div id="admin-temples-mgmt" class="hidden">
+          <h3 class="section-title" style="margin-bottom:1rem">Manage Temples</h3>
+          <div class="card" style="margin-bottom:1rem">
+            <form id="form-add-temple" onsubmit="handleAddTemple(event)" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+              <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" id="new-temple-name" required /></div>
+              <div class="form-group"><label class="form-label">Location</label><input type="text" class="form-input" id="new-temple-location" required /></div>
+              <div class="form-group" style="grid-column:1 / span 2"><label class="form-label">History/Description</label><textarea class="form-input" id="new-temple-history" rows="2" required></textarea></div>
+              <button type="submit" class="btn-primary" style="grid-column:1 / span 2">Add Temple</button>
+            </form>
+          </div>
+          <div class="table-wrapper"><table><thead><tr><th>Temple Name</th><th>Location</th><th>Status</th></tr></thead><tbody id="admin-temples-table"></tbody></table></div>
+        </div>
+        <div id="admin-poojas-mgmt" class="hidden">
+          <h3 class="section-title" style="margin-bottom:1rem">Manage Pooja Packages</h3>
+          <div class="table-wrapper"><table><thead><tr><th>Pooja Name</th><th>Fee</th><th>Description</th><th>Status</th></tr></thead><tbody id="admin-poojas-table"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/temple.js"></script>
+<script src="js/bookings.js"></script>
+<script src="js/chatbot.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
